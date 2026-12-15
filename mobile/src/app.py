@@ -191,31 +191,12 @@ class VexaApp:
         t = self.t
         self.page.theme_mode = ft.ThemeMode.DARK if self.dark else ft.ThemeMode.LIGHT
         self.page.bgcolor = t["ground"]
-        # Transición direccional: el contenido entra deslizándose desde el lado
-        # correspondiente al cambio de tab (+der / −izq) con un fade.
-        prev = getattr(self, "_last_tab", self.tab)
-        try:
-            delta = NAV_IDS.index(self.tab) - NAV_IDS.index(prev)
-        except ValueError:
-            delta = 0
-        self._last_tab = self.tab
-        # Slide direccional marcado (como el arranque): el contenido entra desde el
-        # lado según el cambio de tab (+der / −izq) con fade.
-        # de izq→der (delta>0) el contenido entra desde la derecha y se mueve a la izq;
-        # de der→izq entra desde la izquierda. SIN animate_offset al montar (si no, Flutter
-        # anima 0→dx en el montaje = dirección al revés no determinística); se activa en el task.
-        # Desplazamiento corto y contenido ya semi-visible: en el celular el frame de
-        # arranque llega tarde y con opacity 0 / offset 0.6 la pestaña parecía "tardar".
-        dx = 0.12 if delta > 0 else -0.12 if delta < 0 else 0.0
+        # `key` único por render = widget nuevo.
         contenido = self.subpage.build() if self.subpage is not None else self.views[self.tab].build()
-        # animate_offset EN EL BUILD (si se setea post-montaje Flet no envuelve el widget →
-        # el offset salta). `key` único por render = widget nuevo (evita reuse/jitter 0→dx).
         self._rk = getattr(self, "_rk", 0) + 1
         self._screen = ft.Container(
-            key=f"scr{self._rk}", expand=True, padding=PAD(16, 12, 16, 8), content=contenido,
-            offset=ft.Offset(dx, 0), opacity=0.35,
-            animate_offset=ft.Animation(170, ft.AnimationCurve.EASE_OUT),
-            animate_opacity=ft.Animation(140))
+            key=f"scr{self._rk}", expand=True, padding=PAD(16, 12, 16, 8), content=contenido)
+        # Sin transición entre pantallas (pedido de Juan): el contenido aparece directo.
         gestos = ft.GestureDetector(content=self._screen, on_horizontal_drag_end=self._on_swipe,
                                     expand=True)
         self._build_nav()
@@ -242,10 +223,8 @@ class VexaApp:
         import asyncio
         await asyncio.sleep(0.02)   # que se pinte el frame inicial (offset de partida)
         # animate_offset ya viene del build → cambiar el offset acá dispara la animación.
-        screen.offset = ft.Offset(0, 0)
-        screen.opacity = 1.0
         pill.offset = ft.Offset(0, 0)   # desliza desde (prev-cur) hasta su celda
-        for ctrl in (screen, pill):
+        for ctrl in (pill,):
             try:
                 ctrl.update()
             except Exception:  # noqa: BLE001 — sin página montada (tests) no anima
