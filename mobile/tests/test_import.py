@@ -87,3 +87,17 @@ def test_columna_talles_rango_y_universal():
                for i in items if i["nombre"] == "CALZA REDUCTORA")
     assert [i["talle"] for i in items if i["codigo"] == "026"] == ["U"]
     assert [i["talle"] for i in items if i["codigo"] == "900"] == ["M"]
+@pytest.mark.parametrize("texto,esperado", [
+    ("14500", 14500.0), ("14.500", 14500.0), ("14500,50", 14500.5),
+    ("14.500,50", 14500.5), ("1245.25", 1245.25), ("$ 1.246,25", 1246.25),
+])
+def test_precio_celda_texto_es_ar(texto, esperado):
+    assert xls._to_float(texto) == esperado
+
+
+def test_editar_precio_con_decimales_no_lo_multiplica():
+    # Caso de Juan: 1245,25 precargado, se edita a 1246,25 → no 124625.
+    from vexa_core.utils.helpers import fmt_num_input, parse_float
+    precargado = fmt_num_input(1245.25)
+    assert precargado == "1245,25"
+    assert parse_float(precargado.replace("1245", "1246")) == 1246.25
