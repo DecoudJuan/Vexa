@@ -72,3 +72,18 @@ def test_confirmar_sin_items_no_importa(app, db, csv):
     n0 = len(db.get_productos())
     v._confirmar()
     assert len(db.get_productos()) == n0  # nada importado
+
+
+def test_columna_talles_rango_y_universal():
+    from vexa_core.utils.excel_import import filas_a_items
+    mapeo = {"codigo": 0, "nombre": 1, "talle": 2, "precio": 3}
+    filas = [["060", "CALZA REDUCTORA", "1 AL 4", 35803.72],
+             ["026", "HOMBRERA UNIVERSAL", "UNIVERSAL", 24647.15],
+             ["900", "FAJA", "M", 100.0]]
+    items = filas_a_items(filas, mapeo)
+    calza = [i["talle"] for i in items if i["nombre"] == "CALZA REDUCTORA"]
+    assert calza == ["1", "2", "3", "4"]
+    assert all(i["pvp"] == 35803.72 and i["codigo"] == "060"
+               for i in items if i["nombre"] == "CALZA REDUCTORA")
+    assert [i["talle"] for i in items if i["codigo"] == "026"] == ["U"]
+    assert [i["talle"] for i in items if i["codigo"] == "900"] == ["M"]

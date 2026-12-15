@@ -85,3 +85,4 @@ mobile/src/seed_data.db
 
 # Screenshots del E2E visual (datos reales de clientes)
 mobile/e2e_visual/shots/
+_entrada/
