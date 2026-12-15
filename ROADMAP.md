@@ -257,6 +257,7 @@ Qt-free y reutilizable. Repo pasa a monorepo y se renombra a **`Vexa`**.
         etiquetas en `QScrollArea` con nombres en 2+ líneas, contraste en oscuro (`faint_tx`),
         filas de talle más compactas e Inicio sin el botón "Nueva factura" de arriba (queda en
         accesos rápidos). Suite a **148 tests**. Release **v2.9.10**.
+  - [x] **v2.9.11**: import de listas — rango ('1 AL 4') y UNIVERSAL en la columna de talles se separan en variantes; precios en texto con `parse_float`. Sin transiciones entre pantallas. Suite a **156 tests**.
   - [ ] **Menores**: líneas de texto libre "sueltas" en factura (ya cubierto por "Otro"),
         Guardado (logo/pie de PDF), share nativo del PDF a afinar en device real (hoy cae a guardar).
         Detalle en `mobile-roadmap.local.md`.
