@@ -165,6 +165,16 @@ def filas_a_items(filas: list[list], mapeo: dict) -> list[dict]:
             continue
         codigo = _celda(fila, mapeo.get("codigo"))
         talle = _celda(fila, mapeo.get("talle"))
+        # La columna de talles puede traer "UNIVERSAL" (= talle "U") o un rango
+        # ("1 AL 4"), que se expande en una variante por talle, como en el nombre.
+        if talle and es_talle_universal(talle):
+            talle = "U"
+        elif talle:
+            resto, talles_col = separar_talles_rango(f"TALLES {talle}")
+            if talles_col and not resto:
+                for t in talles_col:
+                    out.append({"nombre": nombre, "codigo": codigo, "talle": t, "pvp": pvp})
+                continue
         # Completar código/talle faltantes extrayéndolos del nombre.
         if not codigo or not talle:
             limpio, cod_extra, talle_extra = separar_codigo_talle(nombre)
