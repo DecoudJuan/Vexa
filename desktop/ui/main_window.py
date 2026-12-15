@@ -11,7 +11,6 @@ from PySide6.QtCore import (
 from ui.icons import svg_icon
 from ui.styles import build_style, get_palette, build_qpalette
 from ui.home import HomeWidget, logo_symbol_pixmap, _logo_v_color
-from ui.anim import fade_in
 from ui.clientes import ClientesWidget
 from ui.conceptos import ConceptosWidget
 from ui.documentos import DocumentosWidget
@@ -366,8 +365,6 @@ class MainWindow(QMainWindow):
         page = self.pages[key]
         if hasattr(page, "refresh"):
             page.refresh()
-        if animate:
-            fade_in(page)
 
     def _empresa_nombre(self) -> str:
         empresa = self.db.get_datos_empresa()
