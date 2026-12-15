@@ -19,7 +19,7 @@ import csv
 import openpyxl
 
 from vexa_core.utils.helpers import (
-    separar_codigo_talle, separar_talles_rango, es_talle_universal,
+    separar_codigo_talle, separar_talles_rango, es_talle_universal, parse_float,
 )
 
 # Campos que se pueden mapear. 'nombre' y 'precio' son obligatorios.
@@ -138,16 +138,12 @@ def _celda(fila: list, idx) -> str:
 
 
 def _to_float(texto: str) -> float | None:
-    s = texto.strip()
-    if not s:
+    """Precio de una celda; None si está vacía o no es un número. Usa
+    `parse_float` (es-AR): '14.500' es 14500, no 14,5."""
+    if not texto.strip():
         return None
-    if "," in s:
-        s = s.replace(".", "").replace(",", ".")
-    s = "".join(c for c in s if c.isdigit() or c == ".")
-    try:
-        return float(s)
-    except ValueError:
-        return None
+    v = parse_float(texto, default=None)
+    return v
 
 
 def filas_a_items(filas: list[list], mapeo: dict) -> list[dict]:
